@@ -129,7 +129,8 @@ export interface ReaderDisplay {
   showLooked: boolean; // gạch chân chấm dưới các từ đã tra
 }
 
-export type AiKeyProvider = 'gemini' | 'claude';
+export type AiKeyProvider = 'gemini' | 'claude' | 'omni';
+export const PROVIDER_NAMES: Record<AiKeyProvider, string> = { gemini: 'Gemini', claude: 'Claude', omni: 'OmniRoute' };
 
 /** Một API key người dùng nhập. Key đứng trước được dùng trước; hết lượt / hết tiền thì chuyển key sau. */
 export interface AiKey {
@@ -137,6 +138,8 @@ export interface AiKey {
   provider: AiKeyProvider;
   label: string; // tên tự đặt, ví dụ "Miễn phí", "Trả phí"
   key: string;
+  baseUrl?: string; // chỉ cho 'omni': địa chỉ server kiểu OpenAI, ví dụ https://…/v1
+  model?: string; // chỉ cho 'omni'
 }
 
 /** Mức dịch câu/đoạn, đổi ngay trong khung dịch: save = Dịch tự động (Gemini Flash), quality = Dịch nâng cao (Gemini Pro). */

@@ -8,8 +8,9 @@ import type { Segmenter } from '@/modules/segmenter/Segmenter';
 import { ClaudeArtifactProvider } from '@/modules/ai/ClaudeArtifactProvider';
 import { AnthropicApiProvider } from '@/modules/ai/AnthropicApiProvider';
 import { ProviderChain, type ChainEntry } from '@/modules/ai/ProviderChain';
-import type { AiKey } from '@/core/types';
+import { PROVIDER_NAMES, type AiKey } from '@/core/types';
 import { GeminiProvider } from '@/modules/ai/GeminiProvider';
+import { OpenAiCompatProvider } from '@/modules/ai/OpenAiCompatProvider';
 import { createDexieStorage } from '@/modules/storage/DexieStorage';
 import type { Storage } from '@/modules/storage/Storage';
 import { MeaningService } from './MeaningService';
@@ -41,11 +42,14 @@ export function createServices(): Services {
   const artifactClaude = new ClaudeArtifactProvider();
   const byKey = new Map<string, ChainEntry>(); // giữ instance theo key để nhớ model đang chạy được
   const keyEntry = (k: AiKey): ChainEntry => {
-    const cacheId = `${k.provider}|${k.key}|${k.label}`;
+    const cacheId = `${k.provider}|${k.key}|${k.label}|${k.baseUrl}|${k.model}`;
     let e = byKey.get(cacheId);
     if (!e) {
-      const label = `${k.provider === 'gemini' ? 'Gemini' : 'Claude'} · ${k.label}`;
-      const provider = k.provider === 'gemini' ? new GeminiProvider(k.key, label) : new AnthropicApiProvider(k.key, label);
+      const label = `${PROVIDER_NAMES[k.provider]} · ${k.label}`;
+      const provider =
+        k.provider === 'gemini' ? new GeminiProvider(k.key, label)
+        : k.provider === 'omni' ? new OpenAiCompatProvider(k.key, k.baseUrl ?? '', k.model ?? '', label)
+        : new AnthropicApiProvider(k.key, label);
       e = { id: k.id, provider };
       byKey.set(cacheId, e);
     }

@@ -2,7 +2,7 @@
 // Key đứng đầu được dùng trước; hết lượt hoặc hết tiền thì app tự chuyển sang key kế tiếp.
 
 import { useState } from 'preact/hooks';
-import type { AiKey, AiKeyProvider } from '@/core/types';
+import { PROVIDER_NAMES, type AiKey, type AiKeyProvider } from '@/core/types';
 
 interface Props {
   keys: AiKey[];
@@ -17,6 +17,8 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
   const [provider, setProvider] = useState<AiKeyProvider>('gemini');
   const [label, setLabel] = useState('Miễn phí');
   const [key, setKey] = useState('');
+  const [baseUrl, setBaseUrl] = useState('');
+  const [model, setModel] = useState('');
   const [error, setError] = useState('');
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
 
@@ -32,8 +34,13 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
     // Key Gemini có nhiều dạng (AIza…, AQ.…) nên chỉ kiểm tra độ dài
     if (provider === 'gemini' && (k.length < 20 || /\s/.test(k))) return setError('Key Gemini có vẻ chưa đủ hoặc có dấu cách. Copy lại toàn bộ key.');
     if (provider === 'claude' && !k.startsWith('sk-ant-')) return setError('Key Claude bắt đầu bằng "sk-ant-".');
-    if (keys.some((x) => x.key === k)) return setError('Key này đã có trong danh sách.');
-    onChange([...keys, { id: newId(), provider, label: label.trim() || (provider === 'gemini' ? 'Gemini' : 'Claude'), key: k }]);
+    const url = baseUrl.trim();
+    if (provider === 'omni' && !/^https:\/\/\S+$/.test(url)) return setError('Địa chỉ server phải là https:// (app chạy https nên điện thoại chặn http://), ví dụ https://ten-may.com/v1');
+    if (provider === 'omni' && !model.trim()) return setError('Nhập tên model (xem trong trang quản lý OmniRoute).');
+    const extra: Pick<AiKey, 'baseUrl' | 'model'> = provider === 'omni' ? { baseUrl: url, model: model.trim() } : {};
+    // Cùng một key OmniRoute được thêm nhiều lần với model khác nhau
+    if (keys.some((x) => x.key === k && x.baseUrl === extra.baseUrl && x.model === extra.model)) return setError('Key này đã có trong danh sách.');
+    onChange([...keys, { id: newId(), provider, label: label.trim() || PROVIDER_NAMES[provider], key: k, ...extra }]);
     setKey('');
     setError('');
   };
@@ -50,7 +57,7 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
               <li key={k.id} class="key-row">
                 <span class="key-rank" aria-hidden="true">{i + 1}</span>
                 <div class="key-info">
-                  <strong>{k.provider === 'gemini' ? 'Gemini' : 'Claude'} · {k.label}</strong>
+                  <strong>{PROVIDER_NAMES[k.provider]} · {k.label}{k.model && ` · ${k.model}`}</strong>
                   <span class="meta">{mask(k.key)}{resting && <span class="key-resting"> · tạm nghỉ: {resting}</span>}</span>
                 </div>
                 {confirmDel === k.id ? (
@@ -78,6 +85,7 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
             <select id="key-provider" value={provider} onChange={(e) => setProvider(e.currentTarget.value as AiKeyProvider)}>
               <option value="gemini">Gemini</option>
               <option value="claude">Claude</option>
+              <option value="omni">OmniRoute</option>
             </select>
           </div>
           <div class="field">
@@ -85,9 +93,21 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
             <input id="key-label" type="text" value={label} placeholder="Miễn phí / Trả phí" onInput={(e) => setLabel(e.currentTarget.value)} />
           </div>
         </div>
+        {provider === 'omni' && (
+          <div class="field-row">
+            <div class="field">
+              <label for="key-url">Địa chỉ server</label>
+              <input id="key-url" type="url" autocomplete="off" placeholder="https://…/v1" value={baseUrl} onInput={(e) => setBaseUrl(e.currentTarget.value)} />
+            </div>
+            <div class="field">
+              <label for="key-model">Model</label>
+              <input id="key-model" type="text" autocomplete="off" placeholder="tên model / combo" value={model} onInput={(e) => setModel(e.currentTarget.value)} />
+            </div>
+          </div>
+        )}
         <div class="field">
           <label for="key-value">API key</label>
-          <input id="key-value" type="password" autocomplete="off" placeholder={provider === 'gemini' ? 'AIza… hoặc AQ.…' : 'sk-ant-…'} value={key} onInput={(e) => setKey(e.currentTarget.value)} />
+          <input id="key-value" type="password" autocomplete="off" placeholder={provider === 'gemini' ? 'AIza… hoặc AQ.…' : provider === 'claude' ? 'sk-ant-…' : 'key của OmniRoute'} value={key} onInput={(e) => setKey(e.currentTarget.value)} />
         </div>
         {error && <p class="notice notice-error" role="alert">{error}</p>}
         <button type="submit" class="btn btn-primary" disabled={!key.trim()}>Thêm key vào cuối danh sách</button>
