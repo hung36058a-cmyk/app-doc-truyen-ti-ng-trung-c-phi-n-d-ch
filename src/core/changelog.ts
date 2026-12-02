@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.6',
+    date: '02/12/2026',
+    notes: [
+      'Thêm được key OmniRoute (cổng AI kiểu OpenAI): trong Cài đặt chọn Loại = OmniRoute, nhập địa chỉ server (https://…/v1), tên model và key. Key này xếp ưu tiên chung với key Gemini/Claude',
+    ],
+  },
+  {
     version: '4.5',
     date: '26/11/2026',
     notes: [
