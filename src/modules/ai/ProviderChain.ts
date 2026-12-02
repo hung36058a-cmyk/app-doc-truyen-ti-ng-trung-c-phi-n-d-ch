@@ -11,6 +11,8 @@ export interface ChainEntry {
 
 export class ProviderChain implements AiProvider {
   private resting = new Map<string, { until: number; reason: string }>();
+  /** Tên key vừa trả lời yêu cầu AI gần nhất (hiện trong Cài đặt để biết key nào đang chạy). */
+  lastUsed: string | null = null;
 
   constructor(
     private getEntries: () => ChainEntry[],
@@ -53,7 +55,9 @@ export class ProviderChain implements AiProvider {
       if (!(await e.provider.isAvailable())) continue;
       tried++;
       try {
-        return await e.provider.complete(prompt, opts);
+        const out = await e.provider.complete(prompt, opts);
+        this.lastUsed = e.provider.label;
+        return out;
       } catch (err) {
         if (!(err instanceof AiKeyError)) throw err;
         // cooldownMs = 0: chỉ bỏ qua key này cho yêu cầu hiện tại, không cho nghỉ
