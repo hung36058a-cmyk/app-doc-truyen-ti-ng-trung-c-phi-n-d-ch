@@ -86,6 +86,7 @@ export function SettingsScreen({ settings, onChange, dictState }: Props) {
           <span class="setting-label">
             Đang dùng
             <small>Trên claude.ai app dùng Claude của tài khoản bạn. Ở app riêng dùng các key bên dưới, theo thứ tự từ trên xuống.</small>
+            <small>Lần gọi AI gần nhất: {ai.lastUsed ?? 'chưa có (từ lúc mở app)'}</small>
           </span>
           <span>
             <span class={`status-dot${aiLabel ? ' ok' : ''}`} />
