@@ -1,5 +1,6 @@
 // modules/ai/OpenAiCompatProvider.ts — Gọi một cổng AI kiểu OpenAI (OmniRoute, OpenRouter...)
 // bằng địa chỉ server + key + tên model người dùng tự nhập. Mọi mức (quick/fast/best) dùng chung một model.
+// Gọi dạng stream: chữ dịch hiện dần ngay khi AI viết, giống key Gemini.
 
 import { AiKeyError, type AiProvider, type CompleteOptions } from './AiProvider';
 
@@ -23,7 +24,7 @@ export class OpenAiCompatProvider implements AiProvider {
         method: 'POST',
         signal: opts.signal,
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.key.trim()}` },
-        body: JSON.stringify({ model: this.model.trim(), messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({ model: this.model.trim(), stream: true, messages: [{ role: 'user', content: prompt }] }),
       });
     } catch (err) {
       if ((err as Error).name === 'AbortError') throw err;
@@ -38,9 +39,40 @@ export class OpenAiCompatProvider implements AiProvider {
       // Sai tên model / sai đường dẫn: bỏ qua key này cho yêu cầu hiện tại, thử key kế tiếp
       throw new AiKeyError(`lỗi ${res.status} (xem lại địa chỉ server, tên model)`, 0);
     }
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const text = data.choices?.[0]?.message?.content;
+    // Server không hỗ trợ stream thì trả JSON thường
+    const text = /event-stream/.test(res.headers.get('content-type') ?? '')
+      ? await readStream(res, opts.onText)
+      : ((await res.json()) as Chunk).choices?.[0]?.message?.content ?? '';
     if (!text) throw new AiKeyError('trả về rỗng', 0);
     return text;
   }
+}
+
+type Chunk = { choices?: { delta?: { content?: string | null }; message?: { content?: string | null } }[] };
+
+/** Đọc stream kiểu OpenAI: mỗi dòng "data: {...}" có một mẩu chữ, kết thúc bằng "data: [DONE]". */
+async function readStream(res: Response, onText?: (textSoFar: string) => void): Promise<string> {
+  const reader = res.body!.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let text = '';
+  const take = (line: string) => {
+    if (!line.startsWith('data:')) return false;
+    try {
+      const piece = (JSON.parse(line.slice(5).trim()) as Chunk).choices?.[0]?.delta?.content;
+      if (piece) { text += piece; return true; }
+    } catch { /* "[DONE]" hoặc dòng hỏng */ }
+    return false;
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop() ?? '';
+    if (lines.map(take).some(Boolean)) onText?.(text);
+  }
+  take(buf);
+  onText?.(text);
+  return text;
 }

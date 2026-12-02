@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.7',
+    date: '02/12/2026',
+    notes: [
+      'Key OmniRoute dịch nhanh hơn: chữ dịch hiện dần ngay khi AI viết (giống key Gemini), không phải chờ AI viết xong cả bản dịch',
+      'Cài đặt → AI có dòng "Lần gọi AI gần nhất" cho biết key nào vừa trả lời',
+    ],
+  },
+  {
     version: '4.6',
     date: '02/12/2026',
     notes: [
