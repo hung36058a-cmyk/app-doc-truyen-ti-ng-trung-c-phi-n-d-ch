@@ -36,6 +36,8 @@ export class OpenAiCompatProvider implements AiProvider {
       if (res.status === 402) throw new AiKeyError('hết tiền nạp', 30 * 60_000);
       if (res.status === 429) throw new AiKeyError('hết lượt (429)');
       if (res.status >= 500) throw new AiKeyError(`server lỗi ${res.status}`, 60_000);
+      // 404: model/combo không có hoặc chưa có nhà cung cấp nào chạy được — lỗi kéo dài, nghỉ 10 phút để khỏi gọi thử mỗi lần dịch
+      if (res.status === 404) throw new AiKeyError('không có model chạy được (404)', 10 * 60_000);
       // Sai tên model / sai đường dẫn: bỏ qua key này cho yêu cầu hiện tại, thử key kế tiếp
       throw new AiKeyError(`lỗi ${res.status} (xem lại địa chỉ server, tên model)`, 0);
     }

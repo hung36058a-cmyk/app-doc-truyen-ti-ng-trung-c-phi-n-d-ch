@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.8',
+    date: '03/12/2026',
+    notes: [
+      'Key OmniRoute báo "không có model chạy được" (lỗi 404) thì app tạm bỏ qua key đó 10 phút và dịch thẳng bằng key kế tiếp, không còn mỗi lần dịch phải chờ OmniRoute báo lỗi trước',
+    ],
+  },
+  {
     version: '4.7',
     date: '02/12/2026',
     notes: [
