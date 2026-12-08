@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.10',
+    date: '08/12/2026',
+    notes: [
+      'Dịch câu/đoạn giữ đúng thứ tự họ tên nhân vật như bản gốc (林小雨 → Lâm Tiểu Vũ), không còn bị đảo kiểu phương Tây. Câu đã dịch sẽ được dịch lại',
+    ],
+  },
+  {
     version: '4.9',
     date: '08/12/2026',
     notes: [

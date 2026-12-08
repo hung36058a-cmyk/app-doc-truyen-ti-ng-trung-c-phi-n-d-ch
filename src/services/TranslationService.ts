@@ -9,7 +9,7 @@ import { translateFastPrompt } from '@/modules/ai/prompts';
 import type { TranslationCache } from '@/modules/storage/Storage';
 
 /** Đổi mã này mỗi khi đổi cách dịch (prompt) để không dùng lại bản dịch cũ trong cache. */
-const PROMPT_REV = 'fast2';
+const PROMPT_REV = 'fast3';
 /** Ngữ cảnh gửi kèm: đủ để AI biết đang nói về ai/cái gì, nhưng vẫn ngắn để dịch nhanh. */
 const CONTEXT_CHARS = 200;
 

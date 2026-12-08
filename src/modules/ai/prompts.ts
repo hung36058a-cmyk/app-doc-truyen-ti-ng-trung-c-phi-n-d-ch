@@ -8,12 +8,14 @@ const VI_STORY_RULES = `Dịch sang tiếng Việt theo văn phong truyện dị
   (vd 馭鬼者 = Ngự Quỷ Giả), tên công pháp, kỹ năng, cảnh giới, pháp bảo, quái vật.
 - Từ quen của truyện dịch cũng giữ Hán Việt (viết thường): 天賦 = thiên phú, 鬼 = quỷ, 靈異 = linh dị, 修煉 = tu luyện, 靈氣 = linh khí.
 - Còn lại dịch tự nhiên, mượt, đúng giọng và xưng hô theo ngữ cảnh; không dịch word-by-word.
-- Cùng một tên/thuật ngữ thì luôn dịch giống nhau.`;
+- Cùng một tên/thuật ngữ thì luôn dịch giống nhau.
+- Họ tên giữ ĐÚNG thứ tự chữ như bản gốc, họ đứng trước, KHÔNG đảo kiểu phương Tây (vd 林小雨 = Lâm Tiểu Vũ, không phải Tiểu Vũ Lâm).`;
 
 /** Dịch NHANH một câu / một đoạn người dùng tự tô chọn: chỉ bản dịch, prompt ngắn để AI trả lời sớm nhất. */
 export function translateFastPrompt(text: string, target: 'vi' | 'en', context: string): string {
   if (target === 'en') {
     return `Translate into natural English in the style of web-novel translations; keep names and story terms consistent.
+Keep Chinese name order exactly as in the original, surname first; never flip to Western order (林小雨 = Lin Xiaoyu).
 Return ONLY the translation: no notes, no separate pinyin line, no bracketed explanations.
 ${context ? `Previous context (do not translate): ${context}\n` : ''}Translate: ${text}`;
   }
