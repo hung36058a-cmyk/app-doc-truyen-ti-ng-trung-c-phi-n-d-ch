@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.9',
+    date: '08/12/2026',
+    notes: [
+      'Dịch câu theo văn phong truyện dịch: tên người, danh xưng, kỹ năng, cảnh giới… giữ âm Hán Việt (天賦 = thiên phú, 馭鬼者 = Ngự Quỷ Giả), không còn bị dịch thuần Việt làm mất mạch truyện',
+      'AI đọc thêm ngữ cảnh phía trước để dịch tên và thuật ngữ thống nhất. Các câu đã dịch trước đây sẽ được dịch lại theo cách mới',
+    ],
+  },
+  {
     version: '4.8',
     date: '03/12/2026',
     notes: [

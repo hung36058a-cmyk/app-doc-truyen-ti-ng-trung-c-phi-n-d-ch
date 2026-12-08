@@ -20,7 +20,8 @@ dịch câu, lưu từ → xuất Anki .txt. Người dùng trao đổi bằng t
 - Cuộn tay hoàn toàn; menu trên ẩn, chỉ hiện khi chạm giữa trang. Vuốt back lùi từng lớp, không thoát app.
 - Bấm giữ: chọn cả vế câu quanh chữ (giữa các dấu câu), chỉnh bằng 2 con trỏ; không rung.
 - Bấm từ: hiện cả cụm (thành ngữ/cụm cố định) + từ nhỏ bên dưới; từ loại viết tắt tiếng Anh (N, V, ADJ), cụm ghi "cụm danh từ"…
-- Hộp dịch câu chỉ hiện nghĩa Việt, không Hán Việt. Dịch: chính xác hơn nhưng vẫn nhanh, chấp nhận API đắt hơn chút.
+- Hộp dịch câu chỉ hiện bản dịch Việt (không thêm dòng phiên âm Hán Việt). Nhưng bản dịch theo văn phong truyện dịch:
+  tên riêng, danh xưng, kỹ năng, cảnh giới, thuật ngữ truyện GIỮ Hán Việt (天賦 = thiên phú, 馭鬼者 = Ngự Quỷ Giả) — chốt 08/12/2026. Dịch: chính xác hơn nhưng vẫn nhanh, chấp nhận API đắt hơn chút.
 - Key Gemini miễn phí dùng trước, key trả phí dự phòng; nút "Nâng cao" nằm trong popup.
 - Hán Việt: `public/data/hanviet-v2.tsv` từ ph0ngp/hanviet-pinyin-wordlist (Thiều Chửu…), tạo bằng `scripts/build-hanviet.py`.
   KHÔNG dùng Unihan kVietnamese (đó là âm Nôm: 你=nể, sai). Chữ nhiều âm chọn theo pinyin.
