@@ -2,10 +2,23 @@
 
 import { POS_CODES_PHRASE, POS_CODES_WORD } from '@/services/partOfSpeech';
 
+/** Luật dịch kiểu "truyện dịch": tên riêng và thuật ngữ trong truyện giữ âm Hán Việt, phần còn lại dịch tự nhiên. */
+const VI_STORY_RULES = `Dịch sang tiếng Việt theo văn phong truyện dịch (tiên hiệp, huyền huyễn, linh dị, đô thị…).
+- GIỮ ÂM HÁN VIỆT, viết hoa từng chữ, cho: tên người, biệt danh, địa danh, tổ chức, môn phái, chức danh/danh xưng riêng của truyện
+  (vd 馭鬼者 = Ngự Quỷ Giả), tên công pháp, kỹ năng, cảnh giới, pháp bảo, quái vật.
+- Từ quen của truyện dịch cũng giữ Hán Việt (viết thường): 天賦 = thiên phú, 鬼 = quỷ, 靈異 = linh dị, 修煉 = tu luyện, 靈氣 = linh khí.
+- Còn lại dịch tự nhiên, mượt, đúng giọng và xưng hô theo ngữ cảnh; không dịch word-by-word.
+- Cùng một tên/thuật ngữ thì luôn dịch giống nhau.`;
+
 /** Dịch NHANH một câu / một đoạn người dùng tự tô chọn: chỉ bản dịch, prompt ngắn để AI trả lời sớm nhất. */
 export function translateFastPrompt(text: string, target: 'vi' | 'en', context: string): string {
-  const lang = target === 'vi' ? 'tiếng Việt thuần (không dùng âm Hán Việt khi có từ thuần Việt)' : 'tiếng Anh';
-  return `Dịch sang ${lang}, tự nhiên, đúng nghĩa trong truyện. CHỈ trả về bản dịch, không ghi chú, không phiên âm.
+  if (target === 'en') {
+    return `Translate into natural English in the style of web-novel translations; keep names and story terms consistent.
+Return ONLY the translation: no notes, no separate pinyin line, no bracketed explanations.
+${context ? `Previous context (do not translate): ${context}\n` : ''}Translate: ${text}`;
+  }
+  return `${VI_STORY_RULES}
+CHỈ trả về bản dịch: không ghi chú, không thêm dòng phiên âm/pinyin riêng, không ngoặc giải thích.
 ${context ? `Ngữ cảnh trước đó (không dịch): ${context}\n` : ''}Cần dịch: ${text}`;
 }
 

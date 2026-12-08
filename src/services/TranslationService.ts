@@ -8,8 +8,10 @@ import type { AiProvider } from '@/modules/ai/AiProvider';
 import { translateFastPrompt } from '@/modules/ai/prompts';
 import type { TranslationCache } from '@/modules/storage/Storage';
 
-/** Ngữ cảnh gửi kèm: ngắn thôi để AI đọc nhanh. */
-const CONTEXT_CHARS = 120;
+/** Đổi mã này mỗi khi đổi cách dịch (prompt) để không dùng lại bản dịch cũ trong cache. */
+const PROMPT_REV = 'fast2';
+/** Ngữ cảnh gửi kèm: đủ để AI biết đang nói về ai/cái gì, nhưng vẫn ngắn để dịch nhanh. */
+const CONTEXT_CHARS = 200;
 
 export class TranslationService {
   /** Đoạn đang được dịch (kể cả dịch sẵn chạy ngầm): mở đoạn đó thì chờ chung, không gọi AI lần 2. */
@@ -22,7 +24,7 @@ export class TranslationService {
 
   /** Dịch một câu, một đoạn, hoặc phần chữ tô chọn. context = phần ngay trước, giúp AI dịch đúng xưng hô. */
   async translate(text: string, target: MeaningLang, context: string, onText?: (textSoFar: string) => void): Promise<string> {
-    const key = `${target}|fast|${text}`;
+    const key = `${target}|${PROMPT_REV}|${text}`;
     const hit = await this.cache.get(key);
     if (hit) {
       onText?.(hit);
