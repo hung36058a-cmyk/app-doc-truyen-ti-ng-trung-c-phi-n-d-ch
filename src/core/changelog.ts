@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.11',
+    date: '14/12/2026',
+    notes: [
+      'Key OmniRoute quá 8 giây chưa trả chữ nào thì app tự chuyển sang key kế tiếp và cho key đó nghỉ 5 phút',
+    ],
+  },
+  {
     version: '4.10',
     date: '08/12/2026',
     notes: [

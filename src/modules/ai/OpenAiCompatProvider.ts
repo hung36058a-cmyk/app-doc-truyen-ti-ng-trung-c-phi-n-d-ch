@@ -4,6 +4,9 @@
 
 import { AiKeyError, type AiProvider, type CompleteOptions } from './AiProvider';
 
+/** Quá thời gian này mà chưa có chữ nào thì chuyển sang key kế tiếp. */
+const FIRST_TEXT_MS = 8_000;
+
 export class OpenAiCompatProvider implements AiProvider {
   constructor(
     private key: string,
@@ -17,6 +20,28 @@ export class OpenAiCompatProvider implements AiProvider {
   }
 
   async complete(prompt: string, opts: CompleteOptions = {}): Promise<string> {
+    const slow = new AbortController();
+    const timer = setTimeout(() => slow.abort(), FIRST_TEXT_MS);
+    const cancel = () => slow.abort();
+    if (opts.signal?.aborted) cancel();
+    opts.signal?.addEventListener('abort', cancel);
+    const onText = (text: string) => {
+      if (text) clearTimeout(timer);
+      opts.onText?.(text);
+    };
+    try {
+      return await this.request(prompt, { ...opts, signal: slow.signal, onText });
+    } catch (err) {
+      // Người dùng tự hủy thì giữ nguyên lỗi; còn lại là do quá giờ: cho key nghỉ 5 phút
+      if (slow.signal.aborted && !opts.signal?.aborted) throw new AiKeyError('trả lời quá chậm', 5 * 60_000);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      opts.signal?.removeEventListener('abort', cancel);
+    }
+  }
+
+  private async request(prompt: string, opts: CompleteOptions): Promise<string> {
     const url = `${this.baseUrl.trim().replace(/\/+$/, '')}/chat/completions`;
     let res: Response;
     try {
