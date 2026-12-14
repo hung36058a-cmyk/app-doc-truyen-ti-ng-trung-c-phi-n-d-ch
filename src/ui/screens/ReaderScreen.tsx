@@ -260,11 +260,10 @@ export function ReaderScreen({ bookId, dictState, settings, onSettings, onClose 
   useBack(sel !== null, () => setSel(null));
 
   // chạm vào chỗ không phải từ (khoảng trống, dấu câu, lề):
-  // đang mở bong bóng -> đóng · thanh đang hiện -> ẩn · chạm ở GIỮA màn hình -> hiện thanh (KHÔNG BAO GIỜ tự cuộn trang)
+  // thanh đang hiện -> ẩn · chạm ở GIỮA màn hình -> hiện thanh (KHÔNG BAO GIỜ tự cuộn trang)
   const onBodyClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement;
     if (t.closest('[data-t], button, a, .chapter-title, .chapter-end, .pick-handle')) return;
-    if (sel) return setSel(null);
     if (chrome) return setChrome(false);
     if (isMiddleTap(e)) setChrome(true);
   };
@@ -341,6 +340,12 @@ export function ReaderScreen({ bookId, dictState, settings, onSettings, onClose 
           // đang tô chọn: chạm ra ngoài con trỏ là bỏ chọn (không tra từ, không lật trang)
           if (picker.pick && !(e.target as HTMLElement).closest('.pick-handle')) {
             picker.clear();
+            e.stopPropagation();
+          }
+          // đang mở bong bóng nghĩa / khung dịch: chạm vào trang chỉ đóng nó để đọc tiếp, không tra chữ vừa chạm
+          if (sel || trans) {
+            setSel(null);
+            setTrans(null);
             e.stopPropagation();
           }
         }}

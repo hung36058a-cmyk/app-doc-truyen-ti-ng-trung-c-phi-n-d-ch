@@ -49,6 +49,8 @@ export function createServices(): Services {
       const provider =
         k.provider === 'gemini' ? new GeminiProvider(k.key, label)
         : k.provider === 'omni' ? new OpenAiCompatProvider(k.key, k.baseUrl ?? '', k.model ?? '', label)
+        // DeepSeek mặc định "suy nghĩ" mức cao (rất chậm): tắt đi để dịch nhanh
+        : k.provider === 'deepseek' ? new OpenAiCompatProvider(k.key, 'https://api.deepseek.com', 'deepseek-flash', label, { thinking: { type: 'disabled' } })
         : new AnthropicApiProvider(k.key, label);
       e = { id: k.id, provider };
       byKey.set(cacheId, e);
