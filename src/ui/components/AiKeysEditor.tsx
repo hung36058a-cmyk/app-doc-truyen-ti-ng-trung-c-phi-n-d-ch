@@ -34,6 +34,7 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
     // Key Gemini có nhiều dạng (AIza…, AQ.…) nên chỉ kiểm tra độ dài
     if (provider === 'gemini' && (k.length < 20 || /\s/.test(k))) return setError('Key Gemini có vẻ chưa đủ hoặc có dấu cách. Copy lại toàn bộ key.');
     if (provider === 'claude' && !k.startsWith('sk-ant-')) return setError('Key Claude bắt đầu bằng "sk-ant-".');
+    if (provider === 'deepseek' && !k.startsWith('sk-')) return setError('Key DeepSeek bắt đầu bằng "sk-" (lấy ở platform.deepseek.com).');
     const url = baseUrl.trim();
     if (provider === 'omni' && !/^https:\/\/\S+$/.test(url)) return setError('Địa chỉ server phải là https:// (app chạy https nên điện thoại chặn http://), ví dụ https://ten-may.com/v1');
     if (provider === 'omni' && !model.trim()) return setError('Nhập tên model (xem trong trang quản lý OmniRoute).');
@@ -86,6 +87,7 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
               <option value="gemini">Gemini</option>
               <option value="claude">Claude</option>
               <option value="omni">OmniRoute</option>
+              <option value="deepseek">DeepSeek</option>
             </select>
           </div>
           <div class="field">
@@ -107,7 +109,7 @@ export function AiKeysEditor({ keys, onChange, restingReason }: Props) {
         )}
         <div class="field">
           <label for="key-value">API key</label>
-          <input id="key-value" type="password" autocomplete="off" placeholder={provider === 'gemini' ? 'AIza… hoặc AQ.…' : provider === 'claude' ? 'sk-ant-…' : 'key của OmniRoute'} value={key} onInput={(e) => setKey(e.currentTarget.value)} />
+          <input id="key-value" type="password" autocomplete="off" placeholder={provider === 'gemini' ? 'AIza… hoặc AQ.…' : provider === 'claude' ? 'sk-ant-…' : provider === 'deepseek' ? 'sk-…' : 'key của OmniRoute'} value={key} onInput={(e) => setKey(e.currentTarget.value)} />
         </div>
         {error && <p class="notice notice-error" role="alert">{error}</p>}
         <button type="submit" class="btn btn-primary" disabled={!key.trim()}>Thêm key vào cuối danh sách</button>

@@ -129,8 +129,8 @@ export interface ReaderDisplay {
   showLooked: boolean; // gạch chân chấm dưới các từ đã tra
 }
 
-export type AiKeyProvider = 'gemini' | 'claude' | 'omni';
-export const PROVIDER_NAMES: Record<AiKeyProvider, string> = { gemini: 'Gemini', claude: 'Claude', omni: 'OmniRoute' };
+export type AiKeyProvider = 'gemini' | 'claude' | 'omni' | 'deepseek';
+export const PROVIDER_NAMES: Record<AiKeyProvider, string> = { gemini: 'Gemini', claude: 'Claude', omni: 'OmniRoute', deepseek: 'DeepSeek' };
 
 /** Một API key người dùng nhập. Key đứng trước được dùng trước; hết lượt / hết tiền thì chuyển key sau. */
 export interface AiKey {

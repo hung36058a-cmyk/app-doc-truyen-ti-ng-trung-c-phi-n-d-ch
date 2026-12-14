@@ -13,6 +13,7 @@ export class OpenAiCompatProvider implements AiProvider {
     private baseUrl: string,
     private model: string,
     readonly label = 'OmniRoute',
+    private extraBody: Record<string, unknown> = {},
   ) {}
 
   async isAvailable(): Promise<boolean> {
@@ -49,7 +50,7 @@ export class OpenAiCompatProvider implements AiProvider {
         method: 'POST',
         signal: opts.signal,
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.key.trim()}` },
-        body: JSON.stringify({ model: this.model.trim(), stream: true, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({ ...this.extraBody, model: this.model.trim(), stream: true, messages: [{ role: 'user', content: prompt }] }),
       });
     } catch (err) {
       if ((err as Error).name === 'AbortError') throw err;
