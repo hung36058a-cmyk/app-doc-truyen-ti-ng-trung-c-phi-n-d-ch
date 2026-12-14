@@ -13,6 +13,7 @@ export const CHANGELOG: Release[] = [
     date: '15/12/2026',
     notes: [
       'Thêm được key DeepSeek: trong Cài đặt chọn Loại = DeepSeek, dán key (sk-…). App dùng model nhanh deepseek-flash và tắt chế độ "suy nghĩ" để dịch nhanh',
+      'Đang mở nghĩa từ hoặc khung dịch: chạm vào chỗ bất kỳ trên trang chỉ đóng nó để đọc tiếp, không còn tra nhầm chữ vừa chạm',
     ],
   },
   {
