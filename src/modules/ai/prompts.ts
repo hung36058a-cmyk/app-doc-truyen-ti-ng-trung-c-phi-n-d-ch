@@ -17,11 +17,13 @@ export function translateFastPrompt(text: string, target: 'vi' | 'en', context: 
     return `Translate into natural English in the style of web-novel translations; keep names and story terms consistent.
 Keep Chinese name order exactly as in the original, surname first; never flip to Western order (林小雨 = Lin Xiaoyu).
 Return ONLY the translation: no notes, no separate pinyin line, no bracketed explanations.
-${context ? `Previous context (do not translate): ${context}\n` : ''}Translate: ${text}`;
+${context ? `Background only, NEVER translate or quote it: <context>${context}</context>\n` : ''}Translate ONLY the text inside <text>, nothing before or after it, even if it is a fragment:
+<text>${text}</text>`;
   }
   return `${VI_STORY_RULES}
 CHỈ trả về bản dịch: không ghi chú, không thêm dòng phiên âm/pinyin riêng, không ngoặc giải thích.
-${context ? `Ngữ cảnh trước đó (không dịch): ${context}\n` : ''}Cần dịch: ${text}`;
+${context ? `Ngữ cảnh chỉ để hiểu xưng hô, TUYỆT ĐỐI không dịch, không nhắc lại: <context>${context}</context>\n` : ''}CHỈ dịch đúng phần nằm trong <text>, không dịch thêm câu trước hay sau, kể cả khi nó chỉ là một vế câu:
+<text>${text}</text>`;
 }
 
 export interface CardPromptInput {

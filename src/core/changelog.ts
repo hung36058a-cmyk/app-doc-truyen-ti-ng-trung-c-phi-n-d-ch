@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '4.13',
+    date: '15/12/2026',
+    notes: [
+      'Dịch phần tô đen: chỉ dịch đúng chỗ đã tô, không còn dịch lan sang cả đoạn hay phần đứng trước',
+    ],
+  },
+  {
     version: '4.12',
     date: '15/12/2026',
     notes: [
